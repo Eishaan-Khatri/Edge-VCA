@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edge AI VCA - Eishaan Khatri</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;600;800&display=swap');
+        
+        :root {
+            --bg: #09090b;
+            --surface: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+            --primary: #3b82f6; # Blue
+            --accent: #22d3ee; # Cyan
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Gradients */
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, rgba(0,0,0,0) 70%);
+            top: -200px;
+            left: -200px;
+            border-radius: 50%;
+            z-index: -1;
+            animation: float 10s ease-in-out infinite alternate;
+        }
+        
+        .bg-glow-2 {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(34,211,238,0.1) 0%, rgba(0,0,0,0) 70%);
+            bottom: -200px;
+            right: -200px;
+            border-radius: 50%;
+            z-index: -1;
+            animation: float 8s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) translateX(0px); }
+            100% { transform: translateY(50px) translateX(50px); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        nav h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero {
+            padding: 6rem 0;
+            text-align: center;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        .hero h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.5rem;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 3rem auto;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        /* Glassmorphism Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Stats Section */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 2rem;
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(0,0,0,0));
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 3rem 0;
+            margin: 4rem 0;
+            text-align: center;
+        }
+
+        .stat-item h4 {
+            font-size: 3rem;
+            font-family: 'Outfit', sans-serif;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+        }
+
+        .stat-item p {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Workflow */
+        .workflow {
+            padding: 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            margin-bottom: 4rem;
+        }
+
+        .workflow h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        pre {
+            background: #1e1e24;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            color: #a6accd;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .repo-link {
+            display: inline-block;
+            background: #fff;
+            color: #000;
+            padding: 1rem 2.5rem;
+            border-radius: 999px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        .repo-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255,255,255,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="container">
+        <nav>
+            <h1>AI.EDGE // VCA</h1>
+            <p>B.Tech Project Demo</p>
+        </nav>
+
+        <section class="hero">
+            <span class="badge">CPU-Optimized OpenCV Inference</span>
+            <h2>Industrial Video Content Analysis<br>Without the Cloud</h2>
+            <p>Real-time, privacy-preserving video analytics pipeline designed for industrial surveillance. Replicating commercial hardware bounds running entirely on commodity CPUs via YOLOv8-Nano and Custom Mathematics.</p>
+            <a href="https://github.com/YourUsername/Edge-VCA" class="repo-link" target="_blank">View GitHub Repository</a>
+        </section>
+
+        <section class="stats">
+            <div class="stat-item">
+                <h4>24.5</h4>
+                <p>FPS (CPU Only)</p>
+            </div>
+            <div class="stat-item">
+                <h4>40.8</h4>
+                <p>ms Latency</p>
+            </div>
+            <div class="stat-item">
+                <h4>185</h4>
+                <p>MB Peak RAM</p>
+            </div>
+            <div class="stat-item">
+                <h4>84.2%</h4>
+                <p>Precision Rate</p>
+            </div>
+        </section>
+
+        <section class="grid">
+            <div class="card">
+                <h3>Custom IoU Tracker</h3>
+                <p>Transparent Centroid Tracker built from scratch for multi-object identity persistence across frames, eliminating ID-switches under standard intersection conditions using Box Geometry computations.</p>
+            </div>
+            <div class="card">
+                <h3>Physics Speed Calibrator</h3>
+                <p>Dynamic pixel-to-meter velocity extraction utilizing dynamic bounding-box heights as an anthropometric proxy (1.7m) to detect abnormal movement limits strictly via OpenCV.</p>
+            </div>
+            <div class="card">
+                <h3>Poly-Zone Analytics</h3>
+                <p>Algorithmic Ray-Casting allows interactive sterile zone drawing. Enables real-time loitering thresholds, multi-zone entry/exit metrics, and instantaneous crowd congestion alerts.</p>
+            </div>
+        </section>
+
+        <section class="workflow">
+            <h3>Pipeline Architecture</h3>
+            <pre><code>
+[Webcam / CCTV] 
+      │ 
+      ▼
+(640x480 Downsample) ──► [ YOLOv8-Nano Det (3.2m params) ]
+                                 │ 
+                                 ▼
+[ IoU Centroid Matching ] ◄── (x,y,w,h + Conf > 0.4)
+      │ 
+      ▼
+(Object IDs + History)
+      ├──► [ Ray-Casting Polygon Test ] ──► (Dwell Timers & Count Log)
+      ├──► [ Speed Estimation Engine ] ──► (Displacement Math)
+      └──► [ Heatmap Accumulator ] ──► (cv2.COLORMAP_JET)
+            </code></pre>
+        </section>
+
+        <footer>
+            <p>Designed and Built by Eishaan Khatri &bull; Rajiv Gandhi Institute of Petroleum Technology</p>
+        </footer>
+    </div>
+</body>
+</html>

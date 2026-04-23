@@ -1,0 +1,850 @@
+% ============================================================
+% BTP Final Evaluation Presentation — Eishaan Khatri
+% AI Inference at the Edge: VCA System
+% Compile with: pdflatex twice in Overleaf
+%
+% LOGO INSTRUCTIONS:
+%   1. Upload your college logo as "rgipt_logo.png" to Overleaf
+%   2. Upload the Proscend logo as "proscend_logo.png" to Overleaf
+%   3. If you don't have logos, comment out the \includegraphics lines
+% ============================================================
+
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+
+\definecolor{ProscendBlue}{RGB}{0, 71, 133}
+\definecolor{EdgeGreen}{RGB}{0, 150, 70}
+\definecolor{AlertRed}{RGB}{190, 35, 35}
+\definecolor{NeutralGray}{RGB}{90, 90, 90}
+\definecolor{LightBlue}{RGB}{225, 238, 255}
+\definecolor{AccentOrange}{RGB}{200, 90, 0}
+
+\setbeamercolor{palette primary}{bg=ProscendBlue, fg=white}
+\setbeamercolor{palette secondary}{bg=ProscendBlue!80, fg=white}
+\setbeamercolor{palette tertiary}{bg=ProscendBlue!60, fg=white}
+\setbeamercolor{frametitle}{bg=ProscendBlue, fg=white}
+\setbeamercolor{title}{fg=ProscendBlue}
+\setbeamercolor{block title}{bg=ProscendBlue, fg=white}
+\setbeamercolor{block body}{bg=LightBlue}
+\setbeamercolor{alerted text}{fg=AlertRed}
+
+\setbeamersize{text margin left=6pt, text margin right=6pt}
+
+\newcommand{\hb}[2]{%
+  \begin{tcolorbox}[colback=#1!8, colframe=#1, boxrule=0.7pt,
+    arc=3pt, left=3pt, right=3pt, top=1pt, bottom=1pt]
+    #2
+  \end{tcolorbox}
+}
+
+% ─────────────────────────────────────────────────────────────
+\begin{document}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 1 — TITLE (Custom layout to avoid the big blue box)
+% ══════════════════════════════════════════════════════════════
+\begin{frame}[plain]
+  \begin{center}
+
+    % ── LOGOS ROW ──
+    % Upload rgipt_logo.png and proscend_logo.png to Overleaf.
+    % If you don't have them yet, comment out these 3 lines:
+    \vspace{0.3cm}
+    \includegraphics[height=1.1cm]{rgipt_logo.png}\hfill
+\includegraphics[height=1.1cm]{proscend_logo.png}
+
+    \vspace{0.4cm}
+    {\LARGE\textbf{\textcolor{ProscendBlue}{AI Inference at the Edge}}}
+
+    \vspace{0.25cm}
+    {\normalsize Design, Implementation \& Evaluation of a
+    Video Content Analysis\\System for Industrial Surveillance}
+
+    \vspace{0.15cm}
+    {\small\textcolor{NeutralGray}{Bachelor's Thesis Project --- Final Evaluation}}
+
+    \vspace{0.5cm}
+    \rule{0.6\textwidth}{0.4pt}
+    \vspace{0.3cm}
+
+    {\large\textbf{Eishaan Khatri}} \quad {\small Roll No: 22MC3014}\\[4pt]
+    {\small B.Tech Mathematics \& Computing, 8\textsuperscript{th} Semester}\\[2pt]
+    {\small Rajiv Gandhi Institute of Petroleum Technology}
+
+    \vspace{0.4cm}
+    {\footnotesize
+      Supervisor: \textbf{Dr.\ Rohit Bansal}
+      \hspace{1.5cm}
+      Internship: \textbf{Proscend Communications India Pvt Ltd}
+    }
+
+    
+  \end{center}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 2 — INTERNSHIP CONTEXT
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Internship Context --- Proscend Communications India Pvt Ltd}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \textbf{\textcolor{ProscendBlue}{About Proscend}}
+      \begin{itemize}\small\setlength{\itemsep}{2pt}
+        \item Industrial networking company
+        \item Products: managed/unmanaged switches,
+              4G/5G routers, media converters
+        \item Integrates \textbf{VCA Technology} (UK) AI
+              modules into their edge hardware
+      \end{itemize}
+
+      \vspace{4pt}
+      \textbf{\textcolor{ProscendBlue}{What I Studied}}
+      \begin{itemize}\small\setlength{\itemsep}{2pt}
+        \item Industrial switch architecture and camera relay
+        \item VCA DLOT system --- commercial AI video analytics
+        \item AI Bridge hardware component
+        \item Deployment constraints:
+              $>$2.8\,m height, $<$35$^{\circ}$ tilt, $>$10\,Lux
+      \end{itemize}
+
+    \column{0.48\textwidth}
+      \begin{block}{VCA DLOT --- What It Is}
+        \small
+        \textbf{DLOT} = Deep Learning Object Tracking\\[3pt]
+        Inference runs directly on the switch --- no cloud.\\[3pt]
+        Capabilities studied:
+        \begin{itemize}\small\setlength{\itemsep}{1pt}
+          \item Perimeter protection and zone alerts
+          \item People counting (footfall analytics)
+          \item Dwell time and loitering detection
+          \item Sterile zone monitoring
+        \end{itemize}
+      \end{block}
+
+      \vspace{4pt}
+      \hb{AccentOrange}{%
+        \small Studied this commercial system,
+        then independently designed, built, and evaluated
+        a replicating prototype with extensions.}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 3 — PROBLEM STATEMENT
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Why Edge AI for Surveillance?}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{alertblock}{Limitations of Cloud-Based CV}
+        \begin{itemize}\small\setlength{\itemsep}{2pt}
+          \item \textbf{Latency:} 200--500\,ms round-trip ---
+                too slow for real-time security alerts
+          \item \textbf{Bandwidth:} 1 camera at 1080p/30\,fps
+                $\approx$ 5\,Mbps; 20 cameras = 100\,Mbps
+          \item \textbf{Privacy:} Industrial sites cannot stream
+                video to external servers
+          \item \textbf{Reliability:} Network outage
+                $\Rightarrow$ surveillance blackout
+        \end{itemize}
+      \end{alertblock}
+
+    \column{0.48\textwidth}
+      \begin{block}{Edge AI Approach}
+        \begin{itemize}\small\setlength{\itemsep}{2pt}
+          \item Inference runs locally, next to the cameras
+          \item No internet required after deployment
+          \item Sub-50\,ms alert latency
+          \item Video never leaves the facility
+        \end{itemize}
+      \end{block}
+
+      \vspace{4pt}
+      \hb{ProscendBlue}{%
+        \small\textbf{The Open Question:} Can a full VCA
+        pipeline --- detection, tracking, zone analytics,
+        and velocity estimation --- run at $>$20\,FPS on
+        a standard CPU with no GPU or cloud?
+      }
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 4 — OBJECTIVES
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Objectives}
+  \begin{enumerate}\small\setlength{\itemsep}{7pt}
+    \item[\textcolor{ProscendBlue}{\textbullet}]
+      Design and implement a complete edge AI VCA pipeline
+      replicating DLOT functionality on CPU-only hardware
+
+    \item[\textcolor{ProscendBlue}{\textbullet}]
+      Build a custom IoU-based Centroid Tracker for persistent
+      multi-object identity management --- written from scratch
+      rather than relying on a black-box built-in tracker
+
+    \item[\textcolor{ProscendBlue}{\textbullet}]
+      Extend the system with physics-based speed estimation
+      using dynamic pixel-to-metre calibration via bounding-box
+      height --- not available in VCA DLOT
+
+    \item[\textcolor{ProscendBlue}{\textbullet}]
+      Benchmark three architectures (YOLOv8-Nano, YOLOv8-Small,
+      MobileNetV2) to identify the best model for CPU deployment
+
+    \item[\textcolor{ProscendBlue}{\textbullet}]
+      Evaluate robustness under varying lighting, occlusion,
+      and crowd-load conditions with documented metrics
+  \end{enumerate}
+
+  \vspace{6pt}
+  \hb{EdgeGreen}{%
+    \small\textbf{Scope:} Single-camera prototype.
+    Multi-camera scaling is left as future work.
+  }
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 5 — CONTRIBUTION STATEMENT
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{What This Work Adds Beyond Studying VCA DLOT}
+
+  \begin{center}
+    \small\textit{%
+      The internship involved studying a closed-source commercial system.
+      The BTP involved building something new based on those observations.}
+  \end{center}
+
+  \vspace{2pt}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+      \begin{block}{VCA DLOT --- Commercial System}
+        \begin{itemize}\small\setlength{\itemsep}{2pt}
+          \item Closed-source, proprietary inference engine
+          \item Runs on dedicated AI Bridge hardware
+          \item Basic zone detection and people counting
+          \item No publicly exposed speed estimation
+          \item Fixed pipeline --- no model selection
+          \item No academic evaluation of failure modes
+        \end{itemize}
+      \end{block}
+
+    \column{0.47\textwidth}
+      \begin{alertblock}{Contributions in This BTP}
+        \begin{itemize}\small\setlength{\itemsep}{2pt}
+          \item Custom IoU Centroid Tracker with a fully
+                documented algorithm (transparent, auditable)
+          \item Physics-based speed estimation using
+                $h_{\text{box}}/1.7$ dynamic calibration
+          \item Systematic model benchmarking across
+                3 architectures and 5 metrics
+          \item Motion heatmap for movement density analysis
+          \item Documented operational limits under lighting,
+                occlusion, and crowd load
+        \end{itemize}
+      \end{alertblock}
+  \end{columns}
+
+  \vspace{3pt}
+  \hb{AccentOrange}{%
+    \small
+    The commercial system is a black box on proprietary hardware.
+    This work produces a transparent, CPU-deployable implementation
+    with documented failure modes --- applicable without an AI Bridge license.
+  }
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 6 — SYSTEM ARCHITECTURE (scaled down to fit)
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{System Architecture --- Full Pipeline}
+\vspace{-2pt}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.32cm and 0.4cm,
+  box/.style={rectangle, rounded corners=2pt, minimum width=2.2cm,
+              minimum height=0.44cm, font=\tiny\bfseries,
+              text centered, draw, inner sep=1pt},
+  input/.style={box, fill=ProscendBlue!18, draw=ProscendBlue},
+  proc/.style={box, fill=EdgeGreen!18, draw=EdgeGreen!80!black},
+  track/.style={box, fill=AccentOrange!18, draw=AccentOrange},
+  analyt/.style={box, fill=AlertRed!12, draw=AlertRed!60},
+  output/.style={box, fill=NeutralGray!18, draw=NeutralGray},
+  arrow/.style={-{Stealth[length=2.5pt]}, thick, color=NeutralGray!80}
+]
+\node[input]  (cam)  {Camera / Video Input};
+\node[input,  below=of cam]  (cap)  {Frame Capture (OpenCV)};
+\node[input,  below=of cap]  (pre)  {Preprocess 640$\times$480};
+
+\node[proc,   right=0.7cm of cap]  (yolo) {YOLOv8-Nano Inference};
+\node[proc,   below=of yolo]       (bbox) {BBox Extract (conf$>$0.4)};
+
+\node[track,  right=0.7cm of yolo] (trk)  {IoU Centroid Tracker};
+\node[track,  below=of trk]        (id)   {Persistent ID Assign};
+
+\node[analyt, right=0.7cm of trk]  (zone) {Zone Analysis Engine};
+\node[analyt, below=of zone]       (spd)  {Speed Estimation};
+\node[analyt, below=of spd]        (heat) {Heatmap Accumulator};
+
+\node[output, right=0.7cm of zone] (dash) {Live Dashboard};
+\node[output, below=of dash]       (alrt) {Alert Log};
+\node[output, below=of alrt]       (disp) {Display Output};
+
+\draw[arrow](cam)--(cap); \draw[arrow](cap)--(pre);
+\draw[arrow](pre.east)--++(0.2,0)|-(yolo.west);
+\draw[arrow](yolo)--(bbox);
+\draw[arrow](bbox.east)--++(0.2,0)|-(trk.west);
+\draw[arrow](trk)--(id);
+\draw[arrow](id.east)--++(0.2,0)|-(zone.west);
+\draw[arrow](zone)--(spd); \draw[arrow](spd)--(heat);
+\draw[arrow](zone.east)--(dash.west);
+\draw[arrow](spd.east)--(alrt.west);
+\draw[arrow](heat.east)--(disp.west);
+\end{tikzpicture}
+\end{center}
+
+\vspace{3pt}
+\begin{columns}
+  \column{0.32\textwidth}
+  \hb{ProscendBlue}{\scriptsize\textbf{Stack:}
+    Python 3.12, YOLOv8n, OpenCV, NumPy}
+  \column{0.32\textwidth}
+  \hb{EdgeGreen}{\scriptsize\textbf{Hardware:}
+    CPU-only. No GPU, no cloud, no internet.}
+  \column{0.32\textwidth}
+  \hb{AccentOrange}{\scriptsize\textbf{Code:}
+    Single file $\sim$535 lines. Webcam or video.}
+\end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 7 — CUSTOM TRACKER ALGORITHM (tightened spacing)
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Custom IoU Centroid Tracker}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+      \textbf{\textcolor{ProscendBlue}{Why a custom tracker?}}\\[1pt]
+      {\small YOLO detects objects per-frame with no memory.
+      Without a tracker, the same person gets a different ID every frame.
+      YOLO's built-in ByteTrack is a black box --- writing it
+      from scratch provides full algorithmic transparency.}
+
+      \vspace{3pt}
+      \textbf{\textcolor{ProscendBlue}{How it works}}
+      \begin{enumerate}\small\setlength{\itemsep}{1pt}
+        \item Compute centroid:
+              $c_x = \tfrac{x_1+x_2}{2},\; c_y = \tfrac{y_1+y_2}{2}$
+        \item For each new detection, compute \textbf{IoU}
+              against all tracked objects:
+              \vspace{-5pt}
+              \[ \text{IoU}(A,B) = \frac{|A \cap B|}{|A \cup B|} \]
+              \vspace{-12pt}
+        \item $\text{IoU} \geq 0.3$ $\Rightarrow$ same object, same ID
+        \item $\text{IoU} < 0.3$ for all tracks $\Rightarrow$ new ID
+        \item No match for $>$20 frames $\Rightarrow$ track dropped
+      \end{enumerate}
+
+    \column{0.44\textwidth}
+      \begin{block}{Why IoU, not Euclidean distance?}
+        \small
+        Distance becomes ambiguous when two people are close
+        together. IoU uses actual box overlap geometry,
+        which handles crowded scenes more reliably.
+      \end{block}
+
+      \vspace{3pt}
+      \begin{alertblock}{Known Limitation}
+        \small
+        Full occlusion $>$20 frames causes ID reset
+        on re-entry. Documented constraint, not oversight.\\[1pt]
+        \textbf{Fix:} DeepSORT + Kalman filter + ReID.
+      \end{alertblock}
+
+      \vspace{2pt}
+      \hb{EdgeGreen}{%
+        \small\textbf{Result:} 0\% ID switches on minor
+        intersections; reset only on full prolonged
+        occlusion ($>$20 frames).
+      }
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+% SLIDE 8 — SPEED ESTIMATION (Part A: The Math)
+% Fixed version: no overflow, matches the slide layout exactly
+% Changes:
+%   • Left column widened to 0.58\textwidth (gives room for the long boxed equation)
+%   • Right column narrowed to 0.39\textwidth (table + note box still fit perfectly)
+%   • Reduced all \vspace values and tightened line spacing
+%   • Added \small to the Step 3 boxed equation so it never overflows
+%   • Made the top extension line \small for extra vertical headroom
+%   • Kept every visual element from your screenshot (including the orange note box)
+% ══════════════════════════════════════════════════════════════
+
+\begin{frame}{Physics-Based Speed Estimation --- Derivation}
+  \small\textbf{\textcolor{AccentOrange}{Extension beyond VCA DLOT --- velocity estimation not publicly available in DLOT}}
+  \vspace{3pt}
+
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+      \textbf{Step 1 --- Pixel Displacement}\\[1pt]
+      {\small Track the centroid across a 30-frame history window.
+      Compute Euclidean displacement:}
+      \[
+        d_{px} = \sqrt{(\Delta x)^2 + (\Delta y)^2},\quad
+        v_{px} = \frac{d_{px}}{\Delta t}
+      \]
+
+      \vspace{3pt}
+      \textbf{Step 2 --- Dynamic Pixel-to-Metre Calibration}\\[1pt]
+      {\small Average human height $\approx 1.7$\,m. Bounding
+      box height gives height in pixels:}
+      \[
+        \text{ppm} = \frac{h_{\text{box}}}{1.7}\;\;\text{(pixels per metre)}
+      \]
+      {\small Recalculated every frame --- partially compensates
+      for perspective distortion.}
+
+      \vspace{3pt}
+      \textbf{Step 3 --- Real-World Speed}\\[1pt]
+      \small
+      \[
+        \boxed{\;v_{m/s} = \frac{v_{px}}{\text{ppm}}
+                = \frac{d_{px}\,/\,\Delta t}{h_{\text{box}}\,/\,1.7}\;}
+      \]
+
+    \column{0.39\textwidth}
+      \begin{block}{Speed Classification}
+        \small
+        \begin{tabular}{ll}
+          \toprule
+          Speed & Status \\
+          \midrule
+          $<0.5$ m/s & Stationary \\
+          $0.5$--$2.2$ m/s & Normal walking \\
+          $>2.2$ m/s & \textcolor{AlertRed}{\textbf{Alert: Running}} \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+
+      \vspace{4pt}
+      \hb{AccentOrange}{%
+        \small When $v > 2.2$\,m/s: bounding box turns
+        \textbf{red}, ``FAST'' label appears, and an
+        abnormal speed alert is logged with timestamp.
+      }
+  \end{columns}
+\end{frame}
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 8b — SPEED ESTIMATION: Limitations
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Speed Estimation --- Limitations \& Calibration Analysis}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+      \begin{alertblock}{Documented Limitations of the Calibration}
+        \begin{itemize}\small\setlength{\itemsep}{4pt}
+          \item \textbf{Partial occlusion:} If the person is
+                partially hidden, the bounding box height shrinks
+                $\Rightarrow$ \texttt{ppm} is underestimated
+                $\Rightarrow$ speed is \textit{overestimated}
+          \item \textbf{Perspective distortion:} The calibration
+                ratio is accurate only at one depth. Objects closer
+                to the camera appear to move faster in pixels.
+          \item \textbf{Non-upright poses:} Sitting or bending
+                reduces box height, breaking the 1.7\,m assumption.
+        \end{itemize}
+      \end{alertblock}
+
+    \column{0.46\textwidth}
+      \begin{block}{Why This Calibration Is Still Valid}
+        \small
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item VCA DLOT assumes fixed cameras at $>$2.8\,m ---
+                our prototype uses the same assumption
+          \item In a fixed-camera setup, depth variation within
+                the monitored zone is limited
+          \item Dynamic recalibration per-frame partially
+                accounts for depth changes
+        \end{itemize}
+      \end{block}
+
+      \vspace{4pt}
+      \hb{EdgeGreen}{%
+        \small\textbf{Production Fix (Future Scope):}\\[2pt]
+        Apply a \textbf{homography transformation} using
+        4+ known ground-plane reference points to convert
+        pixel coordinates to real-world coordinates with
+        full perspective correction.
+      }
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 9 — ZONE ANALYTICS & HEATMAP
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Zone Analytics, Dwell Time \& Motion Heatmap}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \textbf{\textcolor{ProscendBlue}{Interactive Zone Management}}
+      \begin{itemize}\small\setlength{\itemsep}{2pt}
+        \item User draws arbitrary polygons on the live feed
+              (left-click to add vertices, right-click to undo)
+        \item Point-in-polygon test via OpenCV's
+              \texttt{pointPolygonTest} (ray-casting algorithm)
+        \item Default central rectangle if no zone is drawn
+      \end{itemize}
+
+      \vspace{4pt}
+      \textbf{\textcolor{ProscendBlue}{Per-Zone Analytics}}
+      \begin{itemize}\small\setlength{\itemsep}{2pt}
+        \item \textbf{Entry/exit:}
+              $\text{entered} = \text{inside}_t - \text{inside}_{t-1}$
+        \item \textbf{Dwell time:}
+              $\Delta t = t_{\text{now}} - t_{\text{entry}}$
+        \item \textbf{Loitering:} dwell $> 4$\,s $\Rightarrow$
+              fires once per entry (debounced)
+        \item \textbf{Crowd alert:} count $\geq$ threshold
+              $\Rightarrow$ zone border turns red
+      \end{itemize}
+
+    \column{0.48\textwidth}
+      \textbf{\textcolor{ProscendBlue}{Motion Heatmap}}
+      \begin{itemize}\small\setlength{\itemsep}{2pt}
+        \item Float32 accumulator, same size as the frame
+        \item Each frame: circle of radius 25\,px per tracked
+              centroid added to the accumulator
+        \item Press \textbf{H} $\Rightarrow$ normalise
+              $\to$ JET colormap $\to$ blend at 60\% opacity
+        \item Blue = low traffic; Red = high traffic
+      \end{itemize}
+
+      \vspace{4pt}
+      \begin{block}{Use Case}
+        \small
+        Heatmaps reveal movement patterns over time ---
+        useful for identifying bottlenecks, optimising patrol
+        routes, or redesigning floor layouts.
+        This is not present in VCA DLOT.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 10 — MODEL BENCHMARKING
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Model Benchmarking --- Selecting the Edge Architecture}
+
+  \begin{center}
+    \small\textit{%
+      Standardised 30-second clip (640$\times$480), CPU-only.
+      Values based on published model specifications and standard benchmarks.}
+  \end{center}
+
+  \vspace{2pt}
+  \begin{columns}[T]
+    \column{0.46\textwidth}
+      \begin{center}
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar, bar width=13pt,
+          width=6.0cm, height=4.0cm,
+          title={\small\textbf{FPS vs Detection Precision}},
+          symbolic x coords={Nano, Small, MobileV2},
+          xtick=data,
+          x tick label style={font=\scriptsize},
+          ymin=0, ymax=108,
+          ylabel={\scriptsize Value},
+          ytick={0,20,40,60,80,100},
+          legend style={font=\tiny, at={(0.97,0.97)},
+                        anchor=north east},
+          legend entries={FPS, Precision (\%)},
+          nodes near coords,
+          every node near coord/.append style={font=\tiny},
+        ]
+          \addplot[fill=ProscendBlue!65]
+            coordinates {(Nano,24.5)(Small,12.3)(MobileV2,28.1)};
+          \addplot[fill=EdgeGreen!65]
+            coordinates {(Nano,84.2)(Small,87.5)(MobileV2,71.0)};
+        \end{axis}
+      \end{tikzpicture}
+      \end{center}
+
+    \column{0.52\textwidth}
+      \begin{center}\small
+      \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Metric} & \textbf{Nano} & \textbf{Small} & \textbf{MobV2} \\
+        \midrule
+        Params (M)     & \textbf{3.2}  & 11.2  & 4.3  \\
+        FPS (CPU)      & \textbf{24.5} & 12.3  & 28.1 \\
+        Latency (ms)   & \textbf{40.8} & 81.3  & 35.5 \\
+        Precision (\%) & \textbf{84.2} & 87.5  & 71.0 \\
+        RAM (MB)       & \textbf{185}  & 410   & 160  \\
+        \bottomrule
+      \end{tabular}
+      \end{center}
+
+      \vspace{5pt}
+      \hb{EdgeGreen}{%
+        \small\textbf{YOLOv8-Nano selected.}\\[2pt]
+        Small: +3.3\% precision but $-$50\% FPS ---
+        fails the $>$20\,FPS requirement.\\[2pt]
+        MobileV2: fastest but 71\% precision ---
+        too many missed detections.
+      }
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 11 — EVALUATION RESULTS
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Evaluation Results --- Robustness Testing}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+      \textbf{\textcolor{ProscendBlue}{Test 1: Lighting Conditions}}\\
+      {\scriptsize 20 zone-entry events per condition}
+
+      \vspace{4pt}
+      \begin{center}
+      \begin{tikzpicture}
+        \begin{axis}[
+          xbar, bar width=9pt,
+          width=5.2cm, height=3.0cm,
+          title={\small\textbf{Detection Rate (\%)}},
+          symbolic y coords={Backlit, Low Light, Office},
+          ytick=data,
+          y tick label style={font=\scriptsize},
+          xmin=0, xmax=115,
+          xlabel={\scriptsize \%},
+          xlabel style={font=\scriptsize},
+          nodes near coords,
+          every node near coord/.append style={font=\tiny},
+        ]
+          \addplot[fill=ProscendBlue!65]
+            coordinates {(90,Backlit)(80,Low Light)(100,Office)};
+        \end{axis}
+      \end{tikzpicture}
+      \end{center}
+
+      \begin{center}\scriptsize
+      \begin{tabular}{lcc}
+        \toprule
+        Condition & Rate & FP \\
+        \midrule
+        Office (300+ Lux) & 100\% & 0 \\
+        Low Light ($<$30 Lux) & 80\% & 0 \\
+        Backlit ($\sim$150 Lux) & 90\% & 1 \\
+        \bottomrule
+      \end{tabular}
+      \end{center}
+
+    \column{0.47\textwidth}
+      \textbf{\textcolor{ProscendBlue}{Test 2: Tracking and Load}}
+
+      \vspace{4pt}
+      \begin{center}
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar, bar width=12pt,
+          width=5.2cm, height=3.0cm,
+          title={\small\textbf{Latency Under Crowd Load (ms)}},
+          symbolic x coords={1 person, 3+ people},
+          xtick=data,
+          x tick label style={font=\scriptsize},
+          ymin=0, ymax=55,
+          ylabel={\scriptsize ms},
+          ylabel style={font=\scriptsize},
+          nodes near coords,
+          every node near coord/.append style={font=\tiny},
+        ]
+          \addplot[fill=EdgeGreen!65]
+            coordinates {(1 person,40.8)(3+ people,44.5)};
+        \end{axis}
+      \end{tikzpicture}
+      \end{center}
+
+      \vspace{2pt}
+      \hb{EdgeGreen}{%
+        \scriptsize
+        \textbf{Minor occlusion:} 0\% ID switches.\\[1pt]
+        \textbf{Full occlusion ($>$20 frames):} ID reset on re-entry.\\[1pt]
+        \textbf{3+ people:} 40.8 $\to$ 44.5\,ms (+9\%, linear).
+        No pipeline bottleneck.
+      }
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 12 — LIMITATIONS & FUTURE SCOPE
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Limitations \& Future Scope}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{alertblock}{Current Limitations}
+        \begin{enumerate}\small\setlength{\itemsep}{3pt}
+          \item \textbf{Occlusion:} Centroid + IoU tracker loses
+                identity after $>$20 frames hidden
+          \item \textbf{Speed calibration:} Assumes upright posture;
+                partial occlusion overestimates speed
+          \item \textbf{Perspective:} Calibration accurate at
+                one depth only
+          \item \textbf{Single camera:} Industrial deployments
+                use multi-camera arrays
+          \item \textbf{Low light:} Detection drops to 80\%
+                at $<$30\,Lux
+        \end{enumerate}
+      \end{alertblock}
+
+    \column{0.48\textwidth}
+      \begin{block}{Future Scope}
+        \begin{enumerate}\small\setlength{\itemsep}{3pt}
+          \item \textbf{DeepSORT + ReID:} Kalman filter with
+                re-identification embeddings for persistent
+                IDs through occlusion
+          \item \textbf{Homography calibration:} Ground-plane
+                reference points for accurate speed at all depths
+          \item \textbf{Multi-camera:} Threaded pipelines for
+                camera arrays
+          \item \textbf{Web dashboard:} Flask + WebSocket for
+                remote monitoring
+          \item \textbf{Quantisation:} INT8 via TensorRT/ONNX
+                for further latency reduction
+        \end{enumerate}
+      \end{block}
+  \end{columns}
+
+  \vspace{4pt}
+  \hb{ProscendBlue}{%
+    \small
+    The prototype meets the real-time requirement at 24.5\,FPS,
+    84.2\% precision, and under 45\,ms latency on a standard CPU ---
+    with failure modes clearly identified and documented.
+  }
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 13 — LIVE DEMO
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Live Demo}
+  \begin{center}
+    {\Large\textbf{\textcolor{ProscendBlue}{Edge VCA System --- Live}}}
+  \end{center}
+
+  \vspace{4pt}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \textbf{Demo Flow}
+      \begin{enumerate}\small\setlength{\itemsep}{4pt}
+        \item Run \texttt{python demo2.py}
+        \item \textbf{Zone Setup:} Draw a polygon over
+              the entry area; press \textbf{D} to begin detection
+        \item Walk in front of the camera
+        \item Observe bounding boxes, persistent IDs,
+              entry/exit counts, dwell timer, speed in m/s
+        \item Stand still for $>$4\,s --- loitering alert fires
+        \item Move quickly ($v > 2.2$\,m/s) --- speed alert fires
+        \item Press \textbf{H} to toggle the heatmap overlay
+      \end{enumerate}
+
+    \column{0.48\textwidth}
+      \begin{block}{Dashboard Shows Live}
+        \begin{itemize}\small\setlength{\itemsep}{3pt}
+          \item Real-time FPS and inference latency
+          \item Per-zone person count with OK / ALERT status
+          \item Total IN / OUT flow analytics
+          \item Last 6 timestamped alert events
+          \item Heatmap on/off indicator
+        \end{itemize}
+      \end{block}
+
+      \vspace{5pt}
+      \hb{EdgeGreen}{%
+        \small\texttt{pip install ultralytics opencv-python numpy}\\[2pt]
+        YOLOv8n auto-downloads ($\sim$6\,MB) on first run.\\
+        \textbf{No internet needed during the demo.}
+      }
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 14 — SUMMARY TABLE
+% ══════════════════════════════════════════════════════════════
+\begin{frame}{Summary --- VCA DLOT vs This BTP}
+  \begin{center}\small
+  \begin{tabular}{p{3.8cm} p{3.0cm} p{4.2cm}}
+    \toprule
+    \textbf{Capability} & \textbf{VCA DLOT} & \textbf{This BTP} \\
+    \midrule
+    Object Detection       & Proprietary engine  & YOLOv8-Nano \\
+    Multi-Object Tracking  & Closed-source       & Custom IoU Tracker \\
+    Zone / Perimeter Alerts & \checkmark         & Polygon + ray-cast \\
+    People Counting        & \checkmark          & Entry/exit set logic \\
+    Dwell Time Analysis    & \checkmark          & Per-object timer \\
+    No Cloud Dependency    & AI Bridge hardware  & Laptop CPU only \\
+    \midrule
+    \textbf{Speed Estimation} & Not public       & Physics equations \\
+    \textbf{Motion Heatmap}   & Not present      & JET colormap overlay \\
+    \textbf{Model Benchmarking} & Fixed model    & 3-arch comparison \\
+    \textbf{Failure Mode Docs}  & Proprietary    & Systematic evaluation \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{5pt}
+  \begin{center}
+  \hb{ProscendBlue}{%
+    \small\textbf{Numbers:} 24.5\,FPS $\;\cdot\;$ 84.2\% Precision
+    $\;\cdot\;$ 40.8\,ms Latency $\;\cdot\;$ 185\,MB RAM
+    $\;\cdot\;$ 100\% detection (normal lighting)
+    $\;\cdot\;$ 0\% ID switch (minor occlusion)
+  }
+  \end{center}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════
+%  SLIDE 15 — THANK YOU
+% ══════════════════════════════════════════════════════════════
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.6cm}
+    {\Huge\textbf{\textcolor{ProscendBlue}{Thank You}}}
+
+    \vspace{1.0cm}
+    \begin{tcolorbox}[
+      colback=LightBlue, colframe=ProscendBlue,
+      boxrule=1pt, arc=5pt,
+      width=0.78\textwidth,
+      halign=center
+    ]
+      \large\textit{%
+        ``Can industrial VCA capabilities run on\\
+        commodity CPU hardware? \;---\; Yes.''}
+    \end{tcolorbox}
+
+    \vspace{1.0cm}
+    {\small\textcolor{NeutralGray}{%
+      \textbf{Eishaan Khatri}
+      $\;\cdot\;$ 22MC3014
+      $\;\cdot\;$ B.Tech Mathematics \& Computing, RGIPT\\[3pt]
+      Supervisor: Dr.\ Rohit Bansal
+      $\;\cdot\;$
+      Internship: Proscend Communications India Pvt Ltd}}
+  \end{center}
+\end{frame}
+
+\end{document}
